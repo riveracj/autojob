@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoJob – Projects</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%233CACD7'/%3E%3Ctext x='16' y='23' font-family='Montserrat,sans-serif' font-weight='800' font-size='20' fill='%23fff' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="style.css" rel="stylesheet">
+    <style>
+        .project-card { border: 1px solid var(--aj-border); border-radius: 12px; overflow: hidden; transition: box-shadow 0.2s; }
+        .project-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+        .project-img { width: 100%; aspect-ratio: 16/10; overflow: hidden; position: relative; }
+        .project-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s ease; }
+        .project-card:hover .project-img img { transform: scale(1.05); }
+        .project-img-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 50%); opacity: 0; transition: opacity 0.3s ease; display: flex; flex-direction: column; justify-content: flex-end; padding: 1rem; pointer-events: none; }
+        .project-card:hover .project-img-overlay { opacity: 1; }
+        .project-img-overlay .project-card-title { color: #fff; font-weight: 700; font-size: 0.95rem; margin-bottom: 0.5rem; text-shadow: 0 1px 4px rgba(0,0,0,0.3); }
+        .project-img-overlay .project-actions { display: flex; gap: 0.5rem; pointer-events: auto; }
+        .project-img-overlay .project-actions .action-btn { width: 32px; height: 32px; border-radius: 50%; border: none; background: rgba(255,255,255,0.2); backdrop-filter: blur(4px); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background 0.2s; }
+        .project-img-overlay .project-actions .action-btn:hover { background: rgba(255,255,255,0.4); }
+        .project-img-overlay .project-actions .action-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; }
+        .project-footer { display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 1rem 1rem; }
+        .project-author { display: flex; align-items: center; gap: 0.5rem; }
+        .author-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--aj-section-light); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.78rem; color: var(--aj-heading); flex-shrink: 0; }
+        .author-info { display: flex; flex-direction: column; }
+        .author-name { font-weight: 600; font-size: 0.88rem; color: var(--aj-heading); line-height: 1.2; }
+        .author-badge { font-size: 0.68rem; font-weight: 600; color: var(--aj-muted); line-height: 1.2; }
+        .author-badge.premium { color: #e6a817; }
+        .project-views { display: flex; align-items: center; gap: 0.25rem; font-size: 0.78rem; color: var(--aj-muted); font-weight: 600; }
+        .project-views svg { color: var(--aj-muted); }
+        .projects-page-grid { min-height: 200px; }
+        .projects-page-grid.skeleton-loading .project-card * { color: transparent !important; }
+        .projects-page-grid.skeleton-loading .project-card { position: relative; overflow: hidden; border-color: var(--aj-border); animation: none !important; }
+        .projects-page-grid.skeleton-loading .project-card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 25%, rgba(255,255,255,0.4) 50%, transparent 75%); background-size: 200% 100%; animation: shimmer 1.5s ease-in-out infinite; pointer-events: none; z-index: 2; border-radius: 12px; }
+        .projects-page-grid.skeleton-loading .project-img { background: var(--aj-border); }
+        .projects-page-grid.skeleton-loading .project-img img { opacity: 0; }
+        .projects-page-grid.skeleton-loading .project-img-overlay { display: none; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">AutoJob</a>
+            <button class="navbar-toggler collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" aria-expanded="false">
+                <span></span><span></span><span></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navMenu">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="jobs.html">Jobs</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="projects.html">Projects</a></li>
+                    <li class="nav-item"><a class="nav-link" href="train.html">Train AI</a></li>
+                    <li class="nav-item"><a class="btn btn-outline-primary btn-sm me-2" href="register.html">Register</a></li>
+                    <li class="nav-item"><a class="btn btn-primary btn-sm" href="signin.html">Sign In</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-4">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="index.html">Home</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Projects</li>
+                </ol>
+            </nav>
+            <button class="btn btn-primary btn-sm filter-toggle-mobile" onclick="toggleMobileFilter()">Filters</button>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-3">
+                <div class="filter-sidebar-wrap" id="filterWrap">
+                    <div class="filter-sidebar">
+                        <button class="filter-sidebar-close d-lg-none" onclick="toggleMobileFilter()">&times;</button>
+
+                        <div class="filter-group">
+                            <h6>Search</h6>
+                            <input type="text" class="form-control form-control-sm proj-search" placeholder="Search projects...">
+                        </div>
+
+                        <div class="filter-group">
+                            <h6>Category</h6>
+                            <div class="d-flex flex-column gap-1">
+                                <div class="form-check"><input class="form-check-input cat-filter" type="checkbox" value="all" checked><label class="form-check-label">All</label></div>
+                                <div class="form-check"><input class="form-check-input cat-filter" type="checkbox" value="Web Dev"><label class="form-check-label">Web Dev</label></div>
+                                <div class="form-check"><input class="form-check-input cat-filter" type="checkbox" value="Marketing"><label class="form-check-label">Marketing</label></div>
+                                <div class="form-check"><input class="form-check-input cat-filter" type="checkbox" value="Leadership"><label class="form-check-label">Leadership</label></div>
+                                <div class="form-check"><input class="form-check-input cat-filter" type="checkbox" value="Admin"><label class="form-check-label">Admin</label></div>
+                                <div class="form-check"><input class="form-check-input cat-filter" type="checkbox" value="Mobile"><label class="form-check-label">Mobile</label></div>
+                                <div class="form-check"><input class="form-check-input cat-filter" type="checkbox" value="Content"><label class="form-check-label">Content</label></div>
+                                <div class="form-check"><input class="form-check-input cat-filter" type="checkbox" value="Data"><label class="form-check-label">Data</label></div>
+                                <div class="form-check"><input class="form-check-input cat-filter" type="checkbox" value="CRM"><label class="form-check-label">CRM</label></div>
+                                <div class="form-check"><input class="form-check-input cat-filter" type="checkbox" value="DevOps"><label class="form-check-label">DevOps</label></div>
+                                <div class="form-check"><input class="form-check-input cat-filter" type="checkbox" value="Design"><label class="form-check-label">Design</label></div>
+                                <div class="form-check"><input class="form-check-input cat-filter" type="checkbox" value="Finance"><label class="form-check-label">Finance</label></div>
+                                <div class="form-check"><input class="form-check-input cat-filter" type="checkbox" value="Legal"><label class="form-check-label">Legal</label></div>
+                            </div>
+                        </div>
+
+                        <div class="filter-group">
+                            <h6>Badge</h6>
+                            <select class="form-select form-select-sm badge-filter">
+                                <option value="all">All</option>
+                                <option value="Premium">Premium</option>
+                                <option value="Pro">Pro</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <h6>Sort by</h6>
+                            <select class="form-select form-select-sm sort-filter">
+                                <option value="recent">Recent</option>
+                                <option value="views">Most Viewed</option>
+                                <option value="az">A-Z</option>
+                                <option value="za">Z-A</option>
+                            </select>
+                        </div>
+
+                        <button class="btn btn-outline-primary w-100 btn-sm mt-2" onclick="resetFilters()">Reset</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-9">
+                <div class="projects-page-grid skeleton-loading" id="projectList">
+                    <div class="row g-3" id="projectGrid"></div>
+                    <div id="lazySentinel"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <h6>AutoJob</h6>
+                    <p class="small" style="color:var(--aj-dark-text);">Connecting job seekers and employers through smart resume-based matching. Find your next opportunity or hire top talent today.</p>
+                </div>
+                <div class="col-md-2">
+                    <h6>Quick Links</h6>
+                    <ul>
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="jobs.html">Browse Jobs</a></li>
+                        <li><a href="projects.html">Projects</a></li>
+                        <li><a href="train.html">Train AI</a></li>
+                        <li><a href="account.html">Account</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3">
+                    <h6>Legal</h6>
+                    <ul>
+                        <li><a href="privacy.html">Privacy Policy</a></li>
+                        <li><a href="terms.html">Terms &amp; Conditions</a></li>
+                        <li><a href="privacy.html#cookies">Cookie Policy</a></li>
+                        <li><a href="privacy.html#data">Data Protection</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3">
+                    <h6>Contact</h6>
+                    <ul>
+                        <li><a href="#">support@autojob.id</a></li>
+                        <li><a href="#">Jakarta, Indonesia</a></li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="footer-divider">
+            <div class="text-center footer-bottom">&copy; 2025 AutoJob. All rights reserved.</div>
+        </div>
+    </footer>
+
+    <script>
+        const images = ['software_engineer','marketing','executive','va'];
+
+        const projectsData = [
+            {title:'Web Dev', img:'software_engineer', author:'John Doe', initials:'JD', badge:'Premium', views:1200, labels:['Web Dev','React','UI/UX']},
+            {title:'Marketing', img:'marketing', author:'Sarah Miles', initials:'SM', badge:'Premium', views:856, labels:['Marketing','Branding','Social']},
+            {title:'Leadership', img:'executive', author:'Alex Kim', initials:'AK', badge:'Premium', views:2100, labels:['Leadership','Strategy','Consulting']},
+            {title:'Admin', img:'va', author:'Priya R.', initials:'PR', badge:'Pro', views:634, labels:['Admin','Support','Remote']},
+            {title:'Mobile App', img:'software_engineer', author:'Maya L.', initials:'ML', badge:'Premium', views:3400, labels:['Mobile','Flutter','Firebase']},
+            {title:'Content Strategy', img:'marketing', author:'Rina T.', initials:'RT', badge:'Premium', views:2800, labels:['Content','Copywriting','SEO']},
+            {title:'Data Analytics', img:'executive', author:'David W.', initials:'DW', badge:'Pro', views:1900, labels:['Data','Analytics','Python']},
+            {title:'CRM Platform', img:'va', author:'Sari N.', initials:'SN', badge:'Premium', views:4200, labels:['CRM','Sales','HubSpot']},
+            {title:'DevOps Pipeline', img:'software_engineer', author:'Budi F.', initials:'BF', badge:'Premium', views:2500, labels:['DevOps','Docker','K8s']},
+            {title:'Design System', img:'marketing', author:'Citra N.', initials:'CN', badge:'Pro', views:5100, labels:['Design','Figma','Prototype']},
+            {title:'Finance Dashboard', img:'executive', author:'Agus G.', initials:'AG', badge:'Premium', views:1600, labels:['Finance','Accounting','Xero']},
+            {title:'Legal Contract', img:'va', author:'Dewi W.', initials:'DW', badge:'Premium', views:980, labels:['Legal','Contract','Compliance']}
+        ];
+
+        const extraProjects = [
+            {title:'E-Commerce Frontend', img:'software_engineer', author:'Rizky A.', initials:'RA', badge:'Premium', views:4300, labels:['Web Dev','React','E-Commerce']},
+            {title:'Brand Identity', img:'marketing', author:'Wulan S.', initials:'WS', badge:'Pro', views:2100, labels:['Marketing','Branding','Identity']},
+            {title:'Team Dashboard', img:'executive', author:'Hendra K.', initials:'HK', badge:'Premium', views:1800, labels:['Leadership','Dashboard','Analytics']},
+            {title:'Virtual Office', img:'va', author:'Fitri Y.', initials:'FY', badge:'Premium', views:3200, labels:['Admin','Remote','Office']},
+            {title:'Health Tracker', img:'software_engineer', author:'Dimas R.', initials:'DR', badge:'Pro', views:5600, labels:['Mobile','Health','Flutter']},
+            {title:'Social Media Kit', img:'marketing', author:'Ani P.', initials:'AP', badge:'Premium', views:1500, labels:['Content','Social','Design']},
+            {title:'ML Pipeline', img:'executive', author:'Bayu S.', initials:'BS', badge:'Premium', views:3900, labels:['Data','ML','Python']},
+            {title:'Help Desk App', img:'va', author:'Siti N.', initials:'SN', badge:'Pro', views:1100, labels:['CRM','Support','React']},
+            {title:'Cloud Deploy', img:'software_engineer', author:'Adi P.', initials:'AP', badge:'Premium', views:2700, labels:['DevOps','AWS','Docker']},
+            {title:'Prototype Studio', img:'marketing', author:'Dian K.', initials:'DK', badge:'Premium', views:4800, labels:['Design','Figma','Prototype']},
+            {title:'Expense Tracker', img:'executive', author:'Gilang F.', initials:'GF', badge:'Pro', views:1400, labels:['Finance','React','Node']},
+            {title:'Doc Generator', img:'va', author:'Laras P.', initials:'LP', badge:'Premium', views:2200, labels:['Legal','Contract','Automation']},
+            {title:'Portfolio CMS', img:'software_engineer', author:'Teguh B.', initials:'TB', badge:'Premium', views:3100, labels:['Web Dev','CMS','React']},
+            {title:'Ad Campaign', img:'marketing', author:'Nina M.', initials:'NM', badge:'Pro', views:900, labels:['Marketing','Ads','Social']},
+            {title:'OKR Platform', img:'executive', author:'Reza A.', initials:'RA', badge:'Premium', views:2600, labels:['Leadership','OKR','Strategy']},
+            {title:'Recruitment Tool', img:'va', author:'Dina H.', initials:'DH', badge:'Premium', views:3700, labels:['Admin','HR','Remote']},
+            {title:'Weather App', img:'software_engineer', author:'Fajar N.', initials:'FN', badge:'Pro', views:1900, labels:['Mobile','API','Flutter']},
+            {title:'Newsletter Builder', img:'marketing', author:'Rani D.', initials:'RD', badge:'Premium', views:1300, labels:['Content','Email','Design']},
+            {title:'BI Dashboard', img:'executive', author:'Andi M.', initials:'AM', badge:'Premium', views:4500, labels:['Data','BI','Analytics']},
+            {title:'Client Portal', img:'va', author:'Vera L.', initials:'VL', badge:'Pro', views:1700, labels:['CRM','Portal','React']},
+            {title:'API Gateway', img:'software_engineer', author:'Eko P.', initials:'EP', badge:'Premium', views:5200, labels:['DevOps','API','K8s']},
+            {title:'UX Audit', img:'marketing', author:'Gita R.', initials:'GR', badge:'Premium', views:2400, labels:['Design','UX','Research']},
+            {title:'Budget Planner', img:'executive', author:'Tika S.', initials:'TS', badge:'Pro', views:800, labels:['Finance','Planning','Excel']},
+            {title:'Compliance Checker', img:'va', author:'Rudi H.', initials:'RH', badge:'Premium', views:2000, labels:['Legal','Compliance','Automation']},
+            {title:'Chat App', img:'software_engineer', author:'Yoga W.', initials:'YW', badge:'Premium', views:6100, labels:['Mobile','React Native','Firebase']},
+            {title:'Influencer DB', img:'marketing', author:'Mira A.', initials:'MA', badge:'Pro', views:1600, labels:['Marketing','Data','Social']},
+            {title:'Pulse Survey', img:'executive', author:'Farid Z.', initials:'FZ', badge:'Premium', views:3300, labels:['Leadership','Survey','Analytics']},
+            {title:'Scheduler App', img:'va', author:'Nia K.', initials:'NK', badge:'Premium', views:2900, labels:['Admin','Calendar','Remote']},
+            {title:'Image Editor', img:'software_engineer', author:'Arya W.', initials:'AW', badge:'Pro', views:4100, labels:['Web Dev','Canvas','React']},
+            {title:'Landing Page', img:'marketing', author:'Sari P.', initials:'SP', badge:'Premium', views:3500, labels:['Design','Landing','Figma']},
+            {title:'KPI Dash', img:'executive', author:'Bima S.', initials:'BS', badge:'Premium', views:2700, labels:['Data','KPI','Dashboard']},
+            {title:'Invoice System', img:'va', author:'Dewi A.', initials:'DA', badge:'Pro', views:1200, labels:['Finance','Invoice','React']}
+        ];
+
+        function formatViews(n) {
+            return n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'K' : String(n);
+        }
+
+        function renderProject(p, showSkeleton) {
+            const col = document.createElement('div');
+            col.className = 'col-md-6 col-lg-4';
+            const overlayHTML = `<div class="project-img-overlay"><span class="project-card-title">${p.title}</span><div class="project-actions"><button class="action-btn" title="Save to favorites"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button><button class="action-btn" title="Bookmark"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></button></div></div>`;
+            col.innerHTML = `
+                <div class="project-card" data-title="${p.title.toLowerCase()}" data-badge="${p.badge}" data-views="${p.views}">
+                    <div class="project-img"><img src="assets/gallery/${p.img}.jpeg" alt="${p.title}">${overlayHTML}</div>
+                    <div class="project-footer">
+                        <div class="project-author">
+                            <div class="author-avatar">${p.initials}</div>
+                            <div class="author-info">
+                                <span class="author-name">${p.author}</span>
+                                <span class="author-badge ${p.badge === 'Premium' ? 'premium' : ''}">${p.badge}</span>
+                            </div>
+                        </div>
+                        <div class="project-views">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                            ${formatViews(p.views)}
+                        </div>
+                    </div>
+                </div>`;
+            return col;
+        }
+
+        function getVisibleProjects() {
+            const searchQ = document.querySelector('.proj-search').value.toLowerCase();
+            const selectedCats = [...document.querySelectorAll('.cat-filter:checked')].map(c => c.value);
+            const badgeVal = document.querySelector('.badge-filter').value;
+            const sortVal = document.querySelector('.sort-filter').value;
+
+            let list = [...projectsData];
+
+            if (searchQ) {
+                list = list.filter(p => p.title.toLowerCase().includes(searchQ) || p.author.toLowerCase().includes(searchQ) || p.labels.some(l => l.toLowerCase().includes(searchQ)));
+            }
+            if (!selectedCats.includes('all')) {
+                list = list.filter(p => p.labels.some(l => selectedCats.includes(l)));
+            }
+            if (badgeVal !== 'all') {
+                list = list.filter(p => p.badge === badgeVal);
+            }
+
+            if (sortVal === 'views') list.sort((a, b) => b.views - a.views);
+            else if (sortVal === 'az') list.sort((a, b) => a.title.localeCompare(b.title));
+            else if (sortVal === 'za') list.sort((a, b) => b.title.localeCompare(a.title));
+
+            return list;
+        }
+
+        function renderGrid(list) {
+            const grid = document.getElementById('projectGrid');
+            grid.innerHTML = '';
+            const wrap = document.getElementById('projectList');
+            if (!list.length) {
+                grid.innerHTML = '<div class="col-12 text-center py-5 text-muted">No projects match your filters.</div>';
+                return;
+            }
+            list.forEach(p => grid.appendChild(renderProject(p)));
+        }
+
+        function applyFilters() {
+            const wrap = document.getElementById('projectList');
+            wrap.classList.add('skeleton-loading');
+            setTimeout(() => {
+                renderGrid(getVisibleProjects());
+                wrap.classList.remove('skeleton-loading');
+            }, 400);
+        }
+
+        function resetFilters() {
+            document.querySelector('.proj-search').value = '';
+            document.querySelectorAll('.cat-filter').forEach(c => c.checked = c.value === 'all');
+            document.querySelector('.badge-filter').value = 'all';
+            document.querySelector('.sort-filter').value = 'recent';
+            applyFilters();
+        }
+
+        document.querySelector('.proj-search').addEventListener('input', applyFilters);
+        document.querySelectorAll('.cat-filter').forEach(c => c.addEventListener('change', function () {
+            if (this.value === 'all') {
+                document.querySelectorAll('.cat-filter').forEach(c => c.checked = c === this);
+            } else {
+                document.getElementById('catAll').checked = false;
+            }
+            applyFilters();
+        }));
+        document.querySelector('.badge-filter').addEventListener('change', applyFilters);
+        document.querySelector('.sort-filter').addEventListener('change', applyFilters);
+
+        let extraIdx = 0;
+        const sentinel = document.getElementById('lazySentinel');
+        const obs = new IntersectionObserver(entries => {
+            if (!entries[0].isIntersecting || extraIdx >= extraProjects.length) return;
+            const batch = extraProjects.slice(extraIdx, extraIdx + 6);
+            batch.forEach(p => {
+                projectsData.push(p);
+                const el = renderProject(p);
+                document.getElementById('projectGrid').appendChild(el);
+            });
+            extraIdx += batch.length;
+            if (extraIdx >= extraProjects.length) obs.disconnect();
+        }, { rootMargin: '400px' });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const wrap = document.getElementById('projectList');
+            renderGrid(projectsData);
+            wrap.classList.remove('skeleton-loading');
+            obs.observe(sentinel);
+        });
+
+        function toggleMobileFilter() {
+            document.getElementById('filterWrap').classList.toggle('show');
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
