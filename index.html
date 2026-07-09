@@ -9,14 +9,139 @@
     <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
     <link href="style.css" rel="stylesheet">
     <style>
-        .landing-hero { background: linear-gradient(135deg, var(--aj-section-light) 0%, #fff 100%); padding: 100px 0 60px; }
+        .landing-hero { background: url('assets/Abstract_gradients.jpeg') center / cover no-repeat; padding: 140px 0 60px; position: relative; }
+        .landing-hero::before { content: ''; position: absolute; inset: 0; background: rgba(255,255,255,0); z-index: 0; }
+        .landing-hero .container { position: relative; z-index: 1; }
         .landing-hero h1 { font-weight: 800; font-size: 2.75rem; }
-        .landing-hero .lead { font-size: 1.1rem; color: var(--aj-muted); max-width: 600px; margin: 0 auto; }
+        .landing-hero .lead { font-size: 1.1rem; color: var(--aj-muted); }
+        .hero-tabs { display: flex; gap: 1.5rem; margin-bottom: 1.25rem; }
+        .hero-tab { font-weight: 700; font-size: 1rem; cursor: pointer; transition: all 0.2s; color: var(--aj-muted); padding: 0; border: none; background: none; }
+        .hero-tab.active { color: var(--aj-primary); }
+        .hero-tab:not(.active):hover { color: var(--aj-heading); }
+        .hero-tab-contents { display: grid; }
+        .hero-tab-content { grid-area: 1 / 1 / -1 / -1; opacity: 0; transition: opacity 0.4s ease, transform 0.4s ease; pointer-events: none; }
+        .hero-tab-content[data-tab="find"] { transform: translateX(-20px); }
+        .hero-tab-content[data-tab="post"] { transform: translateX(20px); }
+        .hero-tab-content.active { opacity: 1; transform: translateX(0); pointer-events: auto; }
+        .hero-tab-content .btn { margin-top: 1.25rem; }
+        .hero-labels { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+        .label-chip { font-size: 0.8rem; padding: 0.35rem 1rem; border-radius: 20px; background: #fff; border: 1px solid var(--aj-border); color: var(--aj-body); font-weight: 600; }
+        .hero-tab-content .btn-primary { background: var(--aj-primary); border: none; padding: 0.65rem 2rem; font-weight: 700; border-radius: 8px; }
+        .hero-left { max-width: 520px; position: relative; z-index: 30; }
+        .hero-image-wrapper { width: 100%; height: 100%; position: relative; perspective: 1000px; display: flex; align-items: center; }
+        .hero-book { position: relative; width: 100%; aspect-ratio: 16/9; max-height: 480px; }
+        .book-page { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.1); transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1); backface-visibility: hidden; }
+        .book-page img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .book-page[data-stack="0"] { transform: translateX(0) scale(1); z-index: 20; opacity: 1; box-shadow: 0 12px 40px rgba(0,0,0,0.15); }
+        .book-page[data-stack="1"] { transform: translateX(55%) scale(0.65); z-index: 10; opacity: 0.4; box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+        .book-page[data-stack="2"] { transform: scale(0.35); z-index: 5; opacity: 0; }
+        .book-page[data-stack="3"] { transform: translateX(-55%) scale(0.65); z-index: 10; opacity: 0.4; box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
         .search-panel { background: #fff; border: 1px solid var(--aj-border); border-radius: 12px; padding: 1.5rem; box-shadow: 0 4px 20px rgba(0,0,0,0.04); }
         .search-panel .input-group-lg .form-control, .search-panel .input-group-lg .btn { border-radius: 8px; }
-        .stat-big { text-align: center; padding: 2rem 0; }
-        .stat-big .num { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 2rem; color: var(--aj-heading); }
-        .stat-big .lbl { font-size: 0.85rem; color: var(--aj-muted); }
+        .search-section { padding: 2rem 0; }
+
+        .landing-tabs { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+        .landing-tab { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.55rem 1.25rem; font-weight: 700; font-size: 0.85rem; cursor: pointer; color: var(--aj-muted); background: #fff; border: 1px solid var(--aj-border); border-radius: 30px; transition: all 0.2s; }
+        .landing-tab svg { width: 16px; height: 16px; flex-shrink: 0; }
+        .landing-tab.active { color: #fff; background: var(--aj-primary); border-color: var(--aj-primary); }
+        .landing-tab:not(.active):hover { color: var(--aj-heading); border-color: var(--aj-muted); }
+        .landing-tab-content { display: none; }
+        .landing-tab-content.active { display: block; }
+        .project-card { border: 1px solid var(--aj-border); border-radius: 12px; overflow: hidden; transition: box-shadow 0.2s; }
+        .col-md-6 { transition: opacity 0.3s ease, transform 0.3s ease; }
+        .col-md-6.project-hidden { display: none; }
+        .project-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+        .project-img { width: 100%; aspect-ratio: 16/10; overflow: hidden; position: relative; }
+        .project-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s ease; }
+        .project-card:hover .project-img img { transform: scale(1.05); }
+        .project-img-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 50%); opacity: 0; transition: opacity 0.3s ease; display: flex; flex-direction: column; justify-content: flex-end; padding: 1rem; pointer-events: none; }
+        .project-card:hover .project-img-overlay { opacity: 1; }
+        .project-img-overlay .project-card-title { color: #fff; font-weight: 700; font-size: 0.95rem; margin-bottom: 0.5rem; text-shadow: 0 1px 4px rgba(0,0,0,0.3); }
+        .project-img-overlay .project-actions { display: flex; gap: 0.5rem; pointer-events: auto; }
+        .project-img-overlay .project-actions .action-btn { width: 32px; height: 32px; border-radius: 50%; border: none; background: rgba(255,255,255,0.2); backdrop-filter: blur(4px); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background 0.2s; }
+        .project-img-overlay .project-actions .action-btn:hover { background: rgba(255,255,255,0.4); }
+        .project-img-overlay .project-actions .action-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; }
+        .project-footer { display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 1rem 1rem; }
+        .project-author { display: flex; align-items: center; gap: 0.5rem; }
+        .author-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--aj-primary); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.75rem; flex-shrink: 0; }
+        .author-info { display: flex; flex-direction: column; }
+        .author-name { font-size: 0.82rem; font-weight: 600; color: var(--aj-heading); }
+        .author-badge { font-size: 0.65rem; font-weight: 700; color: var(--aj-muted); }
+        .author-badge.premium { color: #f59e0b; }
+        .project-views { display: flex; align-items: center; gap: 0.3rem; font-size: 0.8rem; color: var(--aj-muted); }
+        .project-views svg { width: 14px; height: 14px; }
+        .talent-card { border: 1px solid var(--aj-border); border-radius: 12px; padding: 1.5rem; text-align: center; transition: box-shadow 0.2s; }
+        .talent-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+        .talent-avatar { width: 56px; height: 56px; border-radius: 50%; background: var(--aj-primary); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.2rem; margin: 0 auto 0.75rem; }
+        .talent-name { font-weight: 700; font-size: 1rem; color: var(--aj-heading); }
+        .talent-role { font-size: 0.85rem; color: var(--aj-muted); margin-bottom: 0.75rem; }
+        .talent-labels { display: flex; gap: 0.35rem; flex-wrap: wrap; justify-content: center; }
+        .talent-labels .label { font-size: 0.72rem; padding: 3px 10px; border-radius: 20px; background: var(--aj-section-light); color: var(--aj-body); }
+        .recent-cards-wrap { position: relative; }
+        .skeleton-loading .job-card-mkt * { color: transparent !important; }
+        .skeleton-loading .job-card-mkt { position: relative; overflow: hidden; border-color: var(--aj-border); animation: none !important; opacity: 1 !important; }
+        .skeleton-loading .job-card-mkt::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 25%, rgba(255,255,255,0.4) 50%, transparent 75%); background-size: 200% 100%; animation: shimmer 1.5s ease-in-out infinite; pointer-events: none; z-index: 2; border-radius: 10px; }
+        .skeleton-loading .job-card-mkt .card-title-row .title { display: inline-block; width: 65%; height: 1.1em; background: var(--aj-border); border-radius: 4px; }
+        .skeleton-loading .job-card-mkt .card-title-row .type-badge { display: inline-block; width: 12%; height: 1.1em; background: var(--aj-border); border-radius: 20px; }
+        .skeleton-loading .job-card-mkt .card-title-row .card-date { display: inline-block; width: 20%; height: 1.1em; background: var(--aj-border); border-radius: 4px; }
+        .skeleton-loading .job-card-mkt .card-byline { display: inline-block; width: 35%; height: 1em; background: var(--aj-border); border-radius: 4px; }
+        .skeleton-loading .job-card-mkt .card-rate { display: inline-block; width: 50%; height: 1em; background: var(--aj-border); border-radius: 4px; }
+        .skeleton-loading .job-card-mkt .card-desc { display: inline-block; width: 90%; height: 1em; background: var(--aj-border); border-radius: 4px; margin-bottom: 0.5rem; }
+        .skeleton-loading .job-card-mkt .card-labels { display: flex; gap: 0.35rem; }
+        .skeleton-loading .job-card-mkt .card-labels .label { width: 18%; height: 1.5em; background: var(--aj-border); border-radius: 20px; border: none; color: transparent; }
+        .skeleton-loading .job-card-mkt a { pointer-events: none; }
+        .skeleton-loading .project-card * { color: transparent !important; }
+        .skeleton-loading .project-card { position: relative; overflow: hidden; border-color: var(--aj-border); animation: none !important; }
+        .skeleton-loading .project-card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 25%, rgba(255,255,255,0.4) 50%, transparent 75%); background-size: 200% 100%; animation: shimmer 1.5s ease-in-out infinite; pointer-events: none; z-index: 2; border-radius: 12px; }
+        .skeleton-loading .project-img { background: var(--aj-border); }
+        .skeleton-loading .project-img img { opacity: 0; }
+        .skeleton-loading .author-avatar { background: var(--aj-border); color: transparent; }
+        .skeleton-loading .author-name { display: inline-block; width: 60%; height: 0.9em; background: var(--aj-border); border-radius: 4px; color: transparent; }
+        .skeleton-loading .author-badge { display: inline-block; width: 40%; height: 0.8em; background: var(--aj-border); border-radius: 4px; color: transparent; }
+        .skeleton-loading .project-views { color: transparent; }
+        .skeleton-loading .talent-card * { color: transparent !important; }
+        .skeleton-loading .talent-card { position: relative; overflow: hidden; border-color: var(--aj-border); }
+        .skeleton-loading .talent-card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 25%, rgba(255,255,255,0.4) 50%, transparent 75%); background-size: 200% 100%; animation: shimmer 1.5s ease-in-out infinite; pointer-events: none; z-index: 2; border-radius: 12px; }
+        .skeleton-loading .talent-avatar { background: var(--aj-border); color: transparent; }
+        .skeleton-loading .talent-name { display: inline-block; width: 50%; height: 1em; margin: 0 auto 0.5rem; background: var(--aj-border); border-radius: 4px; color: transparent; }
+        .skeleton-loading .talent-role { display: inline-block; width: 60%; height: 0.9em; margin: 0 auto 0.75rem; background: var(--aj-border); border-radius: 4px; color: transparent; }
+        .skeleton-loading .talent-labels .label { width: 20%; height: 1.5em; background: var(--aj-border); border-radius: 20px; border: none; color: transparent; }
+        @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+        .project-tools { display: flex; align-items: center; gap: 0.5rem; }
+        .project-tools .form-control { width: 200px; font-size: 0.85rem; border-radius: 8px; border: 1px solid var(--aj-border); }
+        .project-tools .form-select { width: auto; min-width: 120px; font-size: 0.85rem; border-radius: 8px; border: 1px solid var(--aj-border); }
+        @media (max-width: 575px) { .project-tools { width: 100%; } .project-tools .form-control { width: 100%; } }
+        .job-modal .modal-content { border: none; border-radius: 16px; overflow: hidden; }
+        .job-modal .modal-header { border-bottom: 1px solid var(--aj-border); padding: 1.25rem 1.5rem; }
+        .job-modal .modal-header .btn-close { font-size: 0.85rem; }
+        .job-modal .modal-body { padding: 1.5rem; }
+        .job-modal .modal-dialog { max-width: 600px; }
+        .job-modal.modal.fade .modal-dialog { transform: scale(0.92) translateY(20px); transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1), opacity 0.35s ease; }
+        .job-modal.modal.show .modal-dialog { transform: scale(1) translateY(0); }
+        .job-modal .job-detail-title { font-weight: 700; font-size: 1.25rem; margin-bottom: 0.5rem; }
+        .job-modal .job-detail-meta { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; font-size: 0.9rem; color: var(--aj-muted); }
+        .job-modal .job-detail-meta span { display: flex; align-items: center; gap: 0.35rem; }
+        .job-modal .job-detail-desc { font-size: 0.95rem; line-height: 1.6; color: var(--aj-body); margin-bottom: 1.25rem; }
+        .job-modal .job-detail-labels { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem; }
+        .job-modal .job-detail-labels .label { font-size: 0.8rem; padding: 0.3rem 0.75rem; border-radius: 6px; background: #f0f4f8; color: var(--aj-muted); font-weight: 600; }
+        .job-modal .job-detail-company { display: flex; align-items: center; gap: 0.75rem; padding: 1rem; background: #f8fafc; border-radius: 10px; margin-bottom: 1.25rem; }
+        .job-modal .job-detail-company .company-avatar { width: 44px; height: 44px; border-radius: 10px; background: var(--aj-primary); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1rem; flex-shrink: 0; }
+        .job-modal .job-detail-company .company-name { font-weight: 700; font-size: 0.95rem; }
+        .job-modal .job-detail-company .company-sub { font-size: 0.82rem; color: var(--aj-muted); }
+        .job-modal .btn-apply { width: 100%; padding: 0.75rem; font-weight: 700; border-radius: 10px; background: var(--aj-primary); border: none; color: #fff; }
+        .job-modal .btn-apply:hover { opacity: 0.9; }
+        .job-modal .skeleton-loading .job-detail-title,
+        .job-modal .skeleton-loading .job-detail-meta,
+        .job-modal .skeleton-loading .job-detail-desc,
+        .job-modal .skeleton-loading .job-detail-labels,
+        .job-modal .skeleton-loading .job-detail-company,
+        .job-modal .skeleton-loading .btn-apply { color: transparent !important; position: relative; overflow: hidden; }
+        .job-modal .skeleton-loading .job-detail-title::after,
+        .job-modal .skeleton-loading .job-detail-meta::after,
+        .job-modal .skeleton-loading .job-detail-desc::after,
+        .job-modal .skeleton-loading .job-detail-labels::after,
+        .job-modal .skeleton-loading .job-detail-company::after,
+        .job-modal .skeleton-loading .btn-apply::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 25%, rgba(255,255,255,0.5) 50%, transparent 75%); background-size: 200% 100%; animation: shimmer 1.5s ease-in-out infinite; pointer-events: none; z-index: 2; border-radius: 4px; }
         .landing-section-title { font-weight: 800; margin-bottom: 0.25rem; }
         .landing-section-sub { color: var(--aj-muted); margin-bottom: 2rem; }
         .category-chip { border: 1px solid var(--aj-border); border-radius: 30px; padding: 0.5rem 1.25rem; font-size: 0.85rem; color: var(--aj-body); transition: all 0.2s; display: inline-block; }
@@ -24,19 +149,37 @@
         .cta-section { background: var(--aj-section-dark); padding: 3rem 0; text-align: center; }
         .cta-section h3 { color: var(--aj-dark-heading); }
         .cta-section p { color: var(--aj-dark-text); }
+        @media (max-width: 991px) {
+            .landing-hero { padding: 120px 0 40px; }
+            .landing-hero h1 { font-size: 1.75rem; }
+            .hero-left { max-width: none; }
+            .hero-tab-content .btn { margin-bottom: 1.5rem; }
+            .hero-image-wrapper { height: auto; margin-top: 2rem; display: block; }
+            .hero-book { max-height: 400px; }
+            .book-page { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+            .book-page[data-stack="1"] { transform: translateX(30%) scale(0.7); }
+            .book-page[data-stack="3"] { transform: translateX(-30%) scale(0.7); }
+        }
+        @media (max-width: 575px) {
+            .landing-hero h1 { font-size: 1.5rem; }
+            .hero-tab-contents { min-height: 160px; }
+            .book-page[data-stack="1"] { transform: translateX(20%) scale(0.65); }
+            .book-page[data-stack="3"] { transform: translateX(-20%) scale(0.65); }
+        }
     </style>
 </head>
-<body>
+<body class="home-page">
 
     <nav class="navbar navbar-expand-lg">
         <div class="container">
             <a class="navbar-brand" href="index.html">AutoJob</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
-                <span class="navbar-toggler-icon"></span>
+            <button class="navbar-toggler collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" aria-expanded="false">
+                <span></span><span></span><span></span>
             </button>
             <div class="collapse navbar-collapse" id="navMenu">
                 <ul class="navbar-nav ms-auto">
                     <li class="nav-item"><a class="nav-link" href="jobs.html">Browse Jobs</a></li>
+                    <li class="nav-item"><a class="nav-link" href="projects.html">Projects</a></li>
                     <li class="nav-item"><a class="nav-link" href="train.html">Train AI</a></li>
                     <li class="nav-item"><a class="btn btn-outline-primary btn-sm me-2" href="register.html">Register</a></li>
                     <li class="nav-item"><a class="btn btn-primary btn-sm" href="signin.html">Sign In</a></li>
@@ -46,30 +189,67 @@
     </nav>
 
     <section class="landing-hero">
-        <div class="container text-center">
-            <h1>Find Your Next Opportunity</h1>
-            <p class="lead">Browse thousands of jobs from companies and NGOs across Indonesia. Smart matching, one-click apply.</p>
-            <div class="row justify-content-center mt-4">
-                <div class="col-lg-8">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6 order-2 order-lg-1">
+                    <div class="hero-left">
+                    <div class="hero-tabs">
+                        <span class="hero-tab active" data-tab="find">Looking for Talent</span>
+                        <span class="hero-tab" data-tab="post">Get Hired</span>
+                    </div>
+                    <div class="hero-tab-contents">
+                        <div class="hero-tab-content active" data-tab="find">
+                            <h1>Find Top Talent</h1>
+                            <p class="lead">Discover skilled professionals across Indonesia. AI-powered matching connects you with the right candidates.</p>
+                            <div class="hero-labels">
+                                <span class="label-chip">Software Engineer</span>
+                                <span class="label-chip">Marketing</span>
+                                <span class="label-chip">Executive</span>
+                                <span class="label-chip">Virtual Assistant</span>
+                                <span class="label-chip">Data Analyst</span>
+                                <span class="label-chip">Designer</span>
+                            </div>
+                            <a href="jobs.html" class="btn btn-primary">Browse Talent</a>
+                        </div>
+                        <div class="hero-tab-content" data-tab="post">
+                            <h1>Showcase Your Skills</h1>
+                            <p class="lead">Get hired, share your work, or offer your services. Build your profile and let opportunities find you.</p>
+                            <div class="hero-labels">
+                                <span class="label-chip">Find Jobs</span>
+                                <span class="label-chip">Share Portfolio</span>
+                                <span class="label-chip">Offer Services</span>
+                                <span class="label-chip">Freelance</span>
+                                <span class="label-chip">Remote Work</span>
+                                <span class="label-chip">Build Network</span>
+                            </div>
+                            <a href="register.html" class="btn btn-primary">Get Started</a>
+                        </div>
+                    </div>
+
+                    </div>
+                </div>
+                <div class="col-lg-6 order-1 order-lg-2">
+                    <div class="hero-image-wrapper">
+                        <div class="hero-book">
+                            <div class="book-page" data-index="0"><img src="assets/gallery/software_engineer.jpeg" alt="Software Engineer"></div>
+                            <div class="book-page" data-index="1"><img src="assets/gallery/marketing.jpeg" alt="Marketing"></div>
+                            <div class="book-page" data-index="2"><img src="assets/gallery/executive.jpeg" alt="Executive"></div>
+                            <div class="book-page" data-index="3"><img src="assets/gallery/va.jpeg" alt="Virtual Assistant"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="search-section">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-10">
                     <div class="search-panel">
                         <div class="row g-2">
-                            <div class="col-md-5">
+                            <div class="col-md-9">
                                 <input type="text" class="form-control form-control-lg" placeholder="Job title, skill, or company...">
-                            </div>
-                            <div class="col-md-4">
-                                <select class="form-select form-select-lg">
-                                    <option value="">All locations</option>
-                                    <option>Banda Aceh</option>
-                                    <option>Jakarta</option>
-                                    <option>Yogyakarta</option>
-                                    <option>Bali</option>
-                                    <option>Bandung</option>
-                                    <option>Surabaya</option>
-                                    <option>Makassar</option>
-                                    <option>Lombok</option>
-                                    <option>Flores</option>
-                                    <option>Kalimantan</option>
-                                </select>
                             </div>
                             <div class="col-md-3">
                                 <a href="jobs.html" class="btn btn-primary btn-lg w-100">Search</a>
@@ -87,75 +267,470 @@
                 </div>
             </div>
         </div>
-    </section>
-
-    <div class="container">
-        <div class="stat-big">
-            <div class="row">
-                <div class="col-4"><div class="num">799</div><div class="lbl">Job offers</div></div>
-                <div class="col-4"><div class="num">240+</div><div class="lbl">Organizations</div></div>
-                <div class="col-4"><div class="num">12K</div><div class="lbl">Candidates</div></div>
-            </div>
-        </div>
     </div>
 
     <div class="container py-4">
-        <h3 class="landing-section-title">Recently posted</h3>
-        <p class="landing-section-sub">Latest opportunities from our network</p>
-        <div class="d-flex flex-column gap-3">
+        <div class="landing-tabs">
+            <span class="landing-tab active" data-ltab="recent">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                Recent Posted
+            </span>
+            <span class="landing-tab" data-ltab="projects">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                Projects
+            </span>
+            <span class="landing-tab" data-ltab="talent">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                Top Talent
+            </span>
+        </div>
 
-            <div class="job-card-mkt anim-fade-up">
-                <div class="card-title-row">
-                    <span class="title"><a href="jobs.html">Community & Sustainable Market Development Coordinator</a></span>
-                    <span class="type-badge">Internship</span>
-                    <span class="card-date">Posted 06-16-2026</span>
+        <div class="landing-tab-content active" data-ltab="recent">
+            <p class="landing-section-sub">Latest opportunities from our network</p>
+            <div class="recent-cards-wrap"><div class="recent-cards d-flex flex-column gap-3 skeleton-loading">
+                <div class="job-card-mkt anim-fade-up">
+                    <div class="card-title-row">
+                        <span class="title"><a href="jobs.html">Community & Sustainable Market Development Coordinator</a></span>
+                        <span class="type-badge">Internship</span>
+                        <span class="card-date">Posted 06-16-2026</span>
+                    </div>
+                    <div class="card-byline">Natural Aceh<span class="verified-badge">&#10003;</span></div>
+                    <div class="card-rate">24 offers &middot; No remote &middot; Start June 2026</div>
+                    <div class="card-desc">Empowering coastal communities through sustainable livelihoods, environmental conservation, and inclusive development for a better future.</div>
+                    <div class="card-labels">
+                        <span class="label">Banda Aceh</span>
+                        <span class="label">Circular economy</span>
+                        <span class="label">0 to 5 yrs exp</span>
+                        <span class="label">Long-term contract</span>
+                    </div>
                 </div>
-                <div class="card-byline">Natural Aceh<span class="verified-badge">&#10003;</span></div>
-                <div class="card-rate">24 offers &middot; No remote &middot; Start June 2026</div>
-                <div class="card-desc">Empowering coastal communities through sustainable livelihoods, environmental conservation, and inclusive development for a better future.</div>
-                <div class="card-labels">
-                    <span class="label">Banda Aceh</span>
-                    <span class="label">Circular economy</span>
-                    <span class="label">0 to 5 yrs exp</span>
-                    <span class="label">Long-term contract</span>
+                <div class="job-card-mkt anim-fade-up anim-delay-1">
+                    <div class="card-title-row">
+                        <span class="title"><a href="jobs.html">Reforestation Program Manager</a></span>
+                        <span class="type-badge">Long-term contract</span>
+                        <span class="card-date">Posted 06-15-2026</span>
+                    </div>
+                    <div class="card-byline">GreenForest Initiative<span class="verified-badge">&#10003;</span></div>
+                    <div class="card-rate">18 offers &middot; Remote friendly &middot; Start August 2026</div>
+                    <div class="card-desc">Leading large-scale reforestation projects across Southeast Asia, working with local communities and government agencies.</div>
+                    <div class="card-labels">
+                        <span class="label">Jakarta</span>
+                        <span class="label">Environment</span>
+                        <span class="label">3 to 10 yrs exp</span>
+                    </div>
+                </div>
+                <div class="job-card-mkt anim-fade-up anim-delay-2">
+                    <div class="card-title-row">
+                        <span class="title"><a href="jobs.html">Digital Skills Trainer – Rural Communities</a></span>
+                        <span class="type-badge">Internship</span>
+                        <span class="card-date">Posted 06-13-2026</span>
+                    </div>
+                    <div class="card-byline">TechEdu Foundation<span class="verified-badge">&#10003;</span></div>
+                    <div class="card-rate">12 offers &middot; No remote &middot; Start July 2026</div>
+                    <div class="card-desc">Delivering digital literacy programs to underserved rural communities, focusing on basic IT skills and remote work readiness.</div>
+                    <div class="card-labels">
+                        <span class="label">Yogyakarta</span>
+                        <span class="label">Education</span>
+                        <span class="label">1 to 4 yrs exp</span>
+                    </div>
+                </div>
+                <div class="job-card-mkt anim-fade-up anim-delay-3">
+                    <div class="card-title-row">
+                        <span class="title"><a href="jobs.html">Marine Conservation Officer</a></span>
+                        <span class="type-badge">Full-time</span>
+                        <span class="card-date">Posted 06-12-2026</span>
+                    </div>
+                    <div class="card-byline">Coral Reef Alliance<span class="verified-badge">&#10003;</span></div>
+                    <div class="card-rate">8 offers &middot; Remote friendly &middot; Start September 2026</div>
+                    <div class="card-desc">Leading marine conservation projects across Indonesian coral reefs, working with local communities to protect marine biodiversity.</div>
+                    <div class="card-labels">
+                        <span class="label">Bali</span>
+                        <span class="label">Marine conservation</span>
+                        <span class="label">3 to 8 yrs exp</span>
+                        <span class="label">Full-time</span>
+                    </div>
+                </div>
+                <div class="job-card-mkt anim-fade-up anim-delay-4">
+                    <div class="card-title-row">
+                        <span class="title"><a href="jobs.html">Public Health Program Lead</a></span>
+                        <span class="type-badge">Long-term contract</span>
+                        <span class="card-date">Posted 06-11-2026</span>
+                    </div>
+                    <div class="card-byline">Sehat Indonesia<span class="verified-badge">&#10003;</span></div>
+                    <div class="card-rate">15 offers &middot; No remote &middot; Start August 2026</div>
+                    <div class="card-desc">Designing and implementing community health programs focused on maternal health, nutrition, and disease prevention in rural areas.</div>
+                    <div class="card-labels">
+                        <span class="label">Lombok</span>
+                        <span class="label">Public health</span>
+                        <span class="label">5 to 12 yrs exp</span>
+                        <span class="label">Long-term contract</span>
+                    </div>
+                </div>
+                <div class="job-card-mkt anim-fade-up anim-delay-5">
+                    <div class="card-title-row">
+                        <span class="title"><a href="jobs.html">Circular Economy Consultant</a></span>
+                        <span class="type-badge">Freelance</span>
+                        <span class="card-date">Posted 06-10-2026</span>
+                    </div>
+                    <div class="card-byline">Zero Waste Initiative<span class="verified-badge">&#10003;</span></div>
+                    <div class="card-rate">6 offers &middot; Remote &middot; Flexible start</div>
+                    <div class="card-desc">Advising businesses on circular economy practices, waste reduction strategies, and sustainable supply chain optimization across Indonesia.</div>
+                    <div class="card-labels">
+                        <span class="label">Remote</span>
+                        <span class="label">Circular economy</span>
+                        <span class="label">4 to 10 yrs exp</span>
+                        <span class="label">Freelance</span>
+                    </div>
+                </div>
+                <div class="text-center mt-3">
+                    <a href="jobs.html" class="btn btn-outline-primary px-5">View all job offers</a>
+                </div>
+            </div></div>
+        </div>
+
+        <div class="landing-tab-content" data-ltab="projects">
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+                <p class="landing-section-sub mb-0">Featured projects from our community</p>
+                <div class="project-tools">
+                    <input type="text" class="project-search form-control" placeholder="Search projects...">
+                    <select class="project-filter form-select">
+                        <option value="recent">Recent</option>
+                        <option value="az">A-Z</option>
+                        <option value="za">Z-A</option>
+                        <option value="views">Most Viewed</option>
+                    </select>
                 </div>
             </div>
-
-            <div class="job-card-mkt anim-fade-up anim-delay-1">
-                <div class="card-title-row">
-                    <span class="title"><a href="jobs.html">Reforestation Program Manager</a></span>
-                    <span class="type-badge">Long-term contract</span>
-                    <span class="card-date">Posted 06-15-2026</span>
+            <div class="recent-cards-wrap"><div class="projects-cards skeleton-loading">
+            <div class="row g-3">
+                <div class="col-md-6 col-lg-3">
+                    <div class="project-card">
+                        <div class="project-img"><img src="assets/gallery/software_engineer.jpeg" alt="Project"></div>
+                        <div class="project-labels">
+                            <span class="label">Web Dev</span>
+                            <span class="label">React</span>
+                            <span class="label">UI/UX</span>
+                        </div>
+                        <div class="project-footer">
+                            <div class="project-author">
+                                <div class="author-avatar">JD</div>
+                                <div class="author-info">
+                                    <span class="author-name">John Doe</span>
+                                    <span class="author-badge premium">Premium</span>
+                                </div>
+                            </div>
+                            <div class="project-views">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                1.2K
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <div class="card-byline">GreenForest Initiative<span class="verified-badge">&#10003;</span></div>
-                <div class="card-rate">18 offers &middot; Remote friendly &middot; Start August 2026</div>
-                <div class="card-desc">Leading large-scale reforestation projects across Southeast Asia, working with local communities and government agencies.</div>
-                <div class="card-labels">
-                    <span class="label">Jakarta</span>
-                    <span class="label">Environment</span>
-                    <span class="label">3 to 10 yrs exp</span>
+                <div class="col-md-6 col-lg-3">
+                    <div class="project-card">
+                        <div class="project-img"><img src="assets/gallery/marketing.jpeg" alt="Project"></div>
+                        <div class="project-labels">
+                            <span class="label">Marketing</span>
+                            <span class="label">Branding</span>
+                            <span class="label">Social</span>
+                        </div>
+                        <div class="project-footer">
+                            <div class="project-author">
+                                <div class="author-avatar">SM</div>
+                                <div class="author-info">
+                                    <span class="author-name">Sarah Miles</span>
+                                    <span class="author-badge premium">Premium</span>
+                                </div>
+                            </div>
+                            <div class="project-views">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                856
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="project-card">
+                        <div class="project-img"><img src="assets/gallery/executive.jpeg" alt="Project"></div>
+                        <div class="project-labels">
+                            <span class="label">Leadership</span>
+                            <span class="label">Strategy</span>
+                            <span class="label">Consulting</span>
+                        </div>
+                        <div class="project-footer">
+                            <div class="project-author">
+                                <div class="author-avatar">AK</div>
+                                <div class="author-info">
+                                    <span class="author-name">Alex Kim</span>
+                                    <span class="author-badge premium">Premium</span>
+                                </div>
+                            </div>
+                            <div class="project-views">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                2.1K
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="project-card">
+                        <div class="project-img"><img src="assets/gallery/va.jpeg" alt="Project"></div>
+                        <div class="project-labels">
+                            <span class="label">Admin</span>
+                            <span class="label">Support</span>
+                            <span class="label">Remote</span>
+                        </div>
+                        <div class="project-footer">
+                            <div class="project-author">
+                                <div class="author-avatar">PR</div>
+                                <div class="author-info">
+                                    <span class="author-name">Priya R.</span>
+                                    <span class="author-badge">Pro</span>
+                                </div>
+                            </div>
+                            <div class="project-views">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                634
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="project-card">
+                        <div class="project-img"><img src="assets/gallery/software_engineer.jpeg" alt="Project"></div>
+                        <div class="project-labels">
+                            <span class="label">Mobile</span>
+                            <span class="label">Flutter</span>
+                            <span class="label">Firebase</span>
+                        </div>
+                        <div class="project-footer">
+                            <div class="project-author">
+                                <div class="author-avatar">ML</div>
+                                <div class="author-info">
+                                    <span class="author-name">Maya L.</span>
+                                    <span class="author-badge premium">Premium</span>
+                                </div>
+                            </div>
+                            <div class="project-views">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                3.4K
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="project-card">
+                        <div class="project-img"><img src="assets/gallery/marketing.jpeg" alt="Project"></div>
+                        <div class="project-labels">
+                            <span class="label">Content</span>
+                            <span class="label">Copywriting</span>
+                            <span class="label">SEO</span>
+                        </div>
+                        <div class="project-footer">
+                            <div class="project-author">
+                                <div class="author-avatar">RT</div>
+                                <div class="author-info">
+                                    <span class="author-name">Rina T.</span>
+                                    <span class="author-badge premium">Premium</span>
+                                </div>
+                            </div>
+                            <div class="project-views">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                2.8K
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="project-card">
+                        <div class="project-img"><img src="assets/gallery/executive.jpeg" alt="Project"></div>
+                        <div class="project-labels">
+                            <span class="label">Data</span>
+                            <span class="label">Analytics</span>
+                            <span class="label">Python</span>
+                        </div>
+                        <div class="project-footer">
+                            <div class="project-author">
+                                <div class="author-avatar">DW</div>
+                                <div class="author-info">
+                                    <span class="author-name">David W.</span>
+                                    <span class="author-badge">Pro</span>
+                                </div>
+                            </div>
+                            <div class="project-views">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                1.9K
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="project-card">
+                        <div class="project-img"><img src="assets/gallery/va.jpeg" alt="Project"></div>
+                        <div class="project-labels">
+                            <span class="label">CRM</span>
+                            <span class="label">Sales</span>
+                            <span class="label">HubSpot</span>
+                        </div>
+                        <div class="project-footer">
+                            <div class="project-author">
+                                <div class="author-avatar">SN</div>
+                                <div class="author-info">
+                                    <span class="author-name">Sari N.</span>
+                                    <span class="author-badge premium">Premium</span>
+                                </div>
+                            </div>
+                            <div class="project-views">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                4.2K
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="project-card">
+                        <div class="project-img"><img src="assets/gallery/software_engineer.jpeg" alt="Project"></div>
+                        <div class="project-labels">
+                            <span class="label">DevOps</span>
+                            <span class="label">Docker</span>
+                            <span class="label">K8s</span>
+                        </div>
+                        <div class="project-footer">
+                            <div class="project-author">
+                                <div class="author-avatar">BF</div>
+                                <div class="author-info">
+                                    <span class="author-name">Budi F.</span>
+                                    <span class="author-badge premium">Premium</span>
+                                </div>
+                            </div>
+                            <div class="project-views">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                2.5K
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="project-card">
+                        <div class="project-img"><img src="assets/gallery/marketing.jpeg" alt="Project"></div>
+                        <div class="project-labels">
+                            <span class="label">Design</span>
+                            <span class="label">Figma</span>
+                            <span class="label">Prototype</span>
+                        </div>
+                        <div class="project-footer">
+                            <div class="project-author">
+                                <div class="author-avatar">CN</div>
+                                <div class="author-info">
+                                    <span class="author-name">Citra N.</span>
+                                    <span class="author-badge">Pro</span>
+                                </div>
+                            </div>
+                            <div class="project-views">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                5.1K
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="project-card">
+                        <div class="project-img"><img src="assets/gallery/executive.jpeg" alt="Project"></div>
+                        <div class="project-labels">
+                            <span class="label">Finance</span>
+                            <span class="label">Accounting</span>
+                            <span class="label">Xero</span>
+                        </div>
+                        <div class="project-footer">
+                            <div class="project-author">
+                                <div class="author-avatar">AG</div>
+                                <div class="author-info">
+                                    <span class="author-name">Agus G.</span>
+                                    <span class="author-badge premium">Premium</span>
+                                </div>
+                            </div>
+                            <div class="project-views">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                1.6K
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="project-card">
+                        <div class="project-img"><img src="assets/gallery/va.jpeg" alt="Project"></div>
+                        <div class="project-labels">
+                            <span class="label">Legal</span>
+                            <span class="label">Contract</span>
+                            <span class="label">Compliance</span>
+                        </div>
+                        <div class="project-footer">
+                            <div class="project-author">
+                                <div class="author-avatar">DW</div>
+                                <div class="author-info">
+                                    <span class="author-name">Dewi W.</span>
+                                    <span class="author-badge premium">Premium</span>
+                                </div>
+                            </div>
+                            <div class="project-views">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                980
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
+            <div class="text-center mt-4">
+                <a href="projects.html" class="btn btn-outline-primary px-5">View all projects</a>
+            </div>
+            </div></div>
+        </div>
 
-            <div class="job-card-mkt anim-fade-up anim-delay-2">
-                <div class="card-title-row">
-                    <span class="title"><a href="jobs.html">Digital Skills Trainer – Rural Communities</a></span>
-                    <span class="type-badge">Internship</span>
-                    <span class="card-date">Posted 06-13-2026</span>
+        <div class="landing-tab-content" data-ltab="talent">
+            <p class="landing-section-sub">Meet our top-rated professionals</p>
+            <div class="recent-cards-wrap"><div class="talent-cards skeleton-loading">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="talent-card">
+                        <div class="talent-avatar">JD</div>
+                        <div class="talent-name">John Doe</div>
+                        <div class="talent-role">Full-Stack Developer</div>
+                        <div class="talent-labels">
+                            <span class="label">React</span>
+                            <span class="label">Node.js</span>
+                            <span class="label">AWS</span>
+                        </div>
+                    </div>
                 </div>
-                <div class="card-byline">TechEdu Foundation<span class="verified-badge">&#10003;</span></div>
-                <div class="card-rate">12 offers &middot; No remote &middot; Start July 2026</div>
-                <div class="card-desc">Delivering digital literacy programs to underserved rural communities, focusing on basic IT skills and remote work readiness.</div>
-                <div class="card-labels">
-                    <span class="label">Yogyakarta</span>
-                    <span class="label">Education</span>
-                    <span class="label">1 to 4 yrs exp</span>
+                <div class="col-md-4">
+                    <div class="talent-card">
+                        <div class="talent-avatar">SM</div>
+                        <div class="talent-name">Sarah Miles</div>
+                        <div class="talent-role">Marketing Strategist</div>
+                        <div class="talent-labels">
+                            <span class="label">Branding</span>
+                            <span class="label">SEO</span>
+                            <span class="label">Analytics</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="talent-card">
+                        <div class="talent-avatar">AK</div>
+                        <div class="talent-name">Alex Kim</div>
+                        <div class="talent-role">Executive Consultant</div>
+                        <div class="talent-labels">
+                            <span class="label">Leadership</span>
+                            <span class="label">Strategy</span>
+                            <span class="label">Finance</span>
+                        </div>
+                    </div>
                 </div>
             </div>
-
-            <div class="text-center mt-3">
-                <a href="jobs.html" class="btn btn-outline-primary px-5">View all job offers</a>
+            <div class="text-center mt-4">
+                <a href="jobs.html" class="btn btn-outline-primary px-5">Browse all talent</a>
             </div>
+            </div></div>
         </div>
     </div>
 
@@ -206,5 +781,210 @@
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        setTimeout(() => {
+            document.querySelectorAll('.recent-cards, .projects-cards, .talent-cards').forEach(el => {
+                el.classList.remove('skeleton-loading');
+            });
+        }, 1200);
+
+        const landingTabs = document.querySelectorAll('.landing-tab');
+        const cardMap = { recent: 'recent-cards', projects: 'projects-cards', talent: 'talent-cards' };
+        landingTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                landingTabs.forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.landing-tab-content').forEach(c => c.classList.remove('active'));
+                tab.classList.add('active');
+                const t = tab.dataset.ltab;
+                const content = document.querySelector(`.landing-tab-content[data-ltab="${t}"]`);
+                if (content) content.classList.add('active');
+                const target = document.querySelector('.' + cardMap[t]);
+                if (target) {
+                    target.classList.add('skeleton-loading');
+                    setTimeout(() => target.classList.remove('skeleton-loading'), 400);
+                }
+            });
+        });
+
+        const tabs = document.querySelectorAll('.hero-tab');
+        const contents = {
+            find: document.querySelector('.hero-tab-content[data-tab="find"]'),
+            post: document.querySelector('.hero-tab-content[data-tab="post"]'),
+        };
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.hero-tab-content').forEach(c => c.classList.remove('active'));
+                tab.classList.add('active');
+                const t = tab.dataset.tab;
+                if (contents[t]) contents[t].classList.add('active');
+            });
+        });
+
+        const pages = document.querySelectorAll('.book-page');
+        let order = [0, 1, 2, 3];
+
+        function updateStack() {
+            pages.forEach((page, i) => {
+                const pos = order.indexOf(i);
+                page.dataset.stack = pos;
+            });
+        }
+
+        function nextPage() {
+            order.push(order.shift());
+            updateStack();
+        }
+
+        updateStack();
+        setInterval(nextPage, 5000);
+
+        const projSearch = document.querySelector('.project-search');
+        const projFilter = document.querySelector('.project-filter');
+        const projCards = document.querySelectorAll('.project-card');
+        if (projSearch && projCards.length) {
+            let filterTimer;
+            function filterProjects() {
+                const wrap = document.querySelector('.projects-cards');
+                if (wrap) wrap.classList.add('skeleton-loading');
+                clearTimeout(filterTimer);
+                filterTimer = setTimeout(() => {
+                    const q = projSearch.value.toLowerCase();
+                    projCards.forEach(card => {
+                        const col = card.closest('.col-md-6');
+                        const text = card.textContent.toLowerCase();
+                        if (text.includes(q)) {
+                            col.classList.remove('project-hidden');
+                        } else {
+                            col.classList.add('project-hidden');
+                        }
+                    });
+                    requestAnimationFrame(() => {
+                        if (wrap) wrap.classList.remove('skeleton-loading');
+                    });
+                }, 1500);
+            }
+            projSearch.addEventListener('input', filterProjects);
+        }
+        if (projFilter && projCards.length) {
+            function sortProjects() {
+                const wrap = document.querySelector('.projects-cards');
+                const row = wrap && wrap.querySelector('.row');
+                if (!row) return;
+                const val = projFilter.value;
+                const cols = Array.from(row.querySelectorAll('.col-md-6'));
+                if (val === 'recent') {
+                    cols.sort((a, b) => +a.dataset.index - +b.dataset.index);
+                } else if (val === 'az') {
+                    cols.sort((a, b) => a.textContent.localeCompare(b.textContent));
+                } else if (val === 'za') {
+                    cols.sort((a, b) => b.textContent.localeCompare(a.textContent));
+                } else if (val === 'views') {
+                    cols.sort((a, b) => {
+                        const av = parseFloat(a.querySelector('.project-views').textContent.replace('K', ''));
+                        const bv = parseFloat(b.querySelector('.project-views').textContent.replace('K', ''));
+                        return (b.textContent.includes('K') ? bv * 1000 : bv) - (a.textContent.includes('K') ? av * 1000 : av);
+                    });
+                }
+                wrap.classList.add('skeleton-loading');
+                setTimeout(() => {
+                    cols.forEach(c => row.appendChild(c));
+                    wrap.classList.remove('skeleton-loading');
+                }, 400);
+            }
+            projFilter.addEventListener('change', sortProjects);
+            document.querySelectorAll('.projects-cards .col-md-6').forEach((c, i) => c.dataset.index = i);
+        }
+
+        document.querySelectorAll('.project-card').forEach(card => {
+            const labels = card.querySelector('.project-labels');
+            const imgWrap = card.querySelector('.project-img');
+            if (!labels || !imgWrap) return;
+            const titleText = labels.querySelector('.label')?.textContent || 'Project';
+            labels.remove();
+
+            const overlay = document.createElement('div');
+            overlay.className = 'project-img-overlay';
+            overlay.innerHTML = `<span class="project-card-title">${titleText}</span><div class="project-actions"><button class="action-btn" title="Save to favorites"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button><button class="action-btn" title="Bookmark"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></button></div>`;
+            imgWrap.appendChild(overlay);
+        });
+    </script>
+
+    <div class="modal fade job-modal" id="jobDetailModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Job Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body skeleton-loading">
+                    <div class="job-detail-title"></div>
+                    <div class="job-detail-meta">
+                        <span class="meta-type"></span>
+                        <span class="meta-date"></span>
+                        <span class="meta-rate"></span>
+                    </div>
+                    <div class="job-detail-company">
+                        <div class="company-avatar"></div>
+                        <div>
+                            <div class="company-name"></div>
+                            <div class="company-sub"></div>
+                        </div>
+                    </div>
+                    <div class="job-detail-desc"></div>
+                    <div class="job-detail-labels"></div>
+                    <button class="btn btn-apply">Apply Now</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const modalEl = document.getElementById('jobDetailModal');
+            const bsModal = new bootstrap.Modal(modalEl);
+            const body = modalEl.querySelector('.modal-body');
+            const title = modalEl.querySelector('.job-detail-title');
+            const metaType = modalEl.querySelector('.meta-type');
+            const metaDate = modalEl.querySelector('.meta-date');
+            const metaRate = modalEl.querySelector('.meta-rate');
+            const company = modalEl.querySelector('.company-name');
+            const companySub = modalEl.querySelector('.company-sub');
+            const companyAvatar = modalEl.querySelector('.company-avatar');
+            const desc = modalEl.querySelector('.job-detail-desc');
+            const labelsWrap = modalEl.querySelector('.job-detail-labels');
+
+            document.querySelectorAll('.job-card-mkt .title a').forEach(link => {
+                link.addEventListener('click', e => {
+                    e.preventDefault();
+                    const card = link.closest('.job-card-mkt');
+
+                    body.classList.add('skeleton-loading');
+                    bsModal.show();
+
+                    setTimeout(() => {
+                        title.textContent = card.querySelector('.title').textContent.trim();
+                        metaType.textContent = card.querySelector('.type-badge').textContent;
+                        metaDate.textContent = card.querySelector('.card-date').textContent;
+                        metaRate.textContent = card.querySelector('.card-rate').textContent;
+                        const byline = card.querySelector('.card-byline');
+                        const name = byline.textContent.replace('✓', '').trim();
+                        company.textContent = name;
+                        companySub.textContent = 'Verified employer';
+                        companyAvatar.textContent = name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+                        desc.textContent = card.querySelector('.card-desc').textContent;
+                        labelsWrap.innerHTML = '';
+                        card.querySelectorAll('.card-labels .label').forEach(l => {
+                            const s = document.createElement('span');
+                            s.className = 'label';
+                            s.textContent = l.textContent;
+                            labelsWrap.appendChild(s);
+                        });
+                        body.classList.remove('skeleton-loading');
+                    }, 600);
+                });
+            });
+        })();
+    </script>
 </body>
 </html>
