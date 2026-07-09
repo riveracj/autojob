@@ -29,7 +29,7 @@ GET /health
 { "name": "John", "email": "j@co.com", "password": "secret123", "role": "employer" }
 
 // Response 201
-{ "user": { "id": 1, "name": "John", "email": "j@co.com", "role": "employer" }, "token": "1|abc..." }
+{ "user": { "id": 1, "name": "John", "email": "j@co.com", "role": "employer" }, "token": "1|abc..sdsds." }
 ```
 
 ### POST /login
@@ -46,7 +46,13 @@ GET /health
 
 ```json
 // Response 200
-{ "id": 1, "name": "John", "email": "j@co.com", "role": "employer", "email_verified_at": "2026-06-01T00:00:00Z" }
+{
+  "id": 1,
+  "name": "John",
+  "email": "j@co.com",
+  "role": "employer",
+  "email_verified_at": "2026-06-01T00:00:00Z"
+}
 ```
 
 ---
@@ -257,10 +263,10 @@ Query: `?search=&location=&job_type=remote|on_site|hybrid`
 }
 ```
 
-| Code | Meaning |
-|------|---------|
-| 401 | Not authenticated |
-| 403 | Wrong role or not owner |
-| 402 | Quota exceeded (Phase 3) |
-| 422 | Validation error |
-| 404 | Not found |
+| Code | Meaning                  |
+| ---- | ------------------------ |
+| 401  | Not authenticated        |
+| 403  | Wrong role or not owner  |
+| 402  | Quota exceeded (Phase 3) |
+| 422  | Validation error         |
+| 404  | Not found                |
