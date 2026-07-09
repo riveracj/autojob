@@ -6,6 +6,15 @@
 
 ---
 
+## Developer Docs (start here)
+
+| Doc | Audience |
+|-----|----------|
+| [docs/SUMMARY.md](./docs/SUMMARY.md) | Both — overview + conflict rules |
+| [docs/DEVELOPER-1.md](./docs/DEVELOPER-1.md) | Backend + AI engineer |
+| [docs/DEVELOPER-2.md](./docs/DEVELOPER-2.md) | Frontend + UX engineer |
+| [docs/API_CONTRACT.md](./docs/API_CONTRACT.md) | Shared API spec (Dev 1 owns updates) |
+
 ## Table of Contents
 
 1. [Current State](#current-state)
@@ -542,7 +551,13 @@ autojob/
 │   │       └── RankCandidatesJob.php
 │   ├── database/migrations/
 │   └── routes/api.php
-├── docker-compose.yml      # MySQL + Redis
+├── docker-compose.yml      # MySQL + Redis (Dev 1)
+├── js/                     # API client + mocks (Dev 2)
+├── docs/
+│   ├── SUMMARY.md
+│   ├── DEVELOPER-1.md
+│   ├── DEVELOPER-2.md
+│   └── API_CONTRACT.md
 ├── DEVELOPMENT_BLUEPRINT.md
 └── README.md
 ```
@@ -551,6 +566,15 @@ autojob/
 
 ## Team Structure (2 Developers)
 
+Task lists and conflict rules: **[docs/DEVELOPER-1.md](./docs/DEVELOPER-1.md)** · **[docs/DEVELOPER-2.md](./docs/DEVELOPER-2.md)**
+
+| | Dev 1 — Backend + AI | Dev 2 — Frontend + UX |
+|---|----------------------|------------------------|
+| **Owns** | `backend/`, `docker-compose.yml` | `*.html`, `style.css`, `js/` |
+| **Never edits** | Frontend files | Backend files |
+| **Branch** | `dev1/*` | `dev2/*` |
+| **Parallel work** | API + DB | UI with mocks until API ships |
+
 ### Dev 1 — Backend + AI
 
 - Laravel API, migrations, Sanctum auth
@@ -558,11 +582,13 @@ autojob/
 - AI prompt engineering + Claude integration
 - Queue workers (Horizon) + Redis caching
 - Payment webhooks (Phase 3)
+- Publishes [docs/API_CONTRACT.md](./docs/API_CONTRACT.md)
 
 ### Dev 2 — Frontend + UX
 
 - Wire existing Bootstrap pages to API
 - Build missing pages (job detail, apply, dashboard)
+- Mock-first workflow — no blocking on Dev 1
 - AI results visualization (ranked list, score bars)
 - Responsive polish, loading states, error handling
 - Analytics charts (Phase 4)
